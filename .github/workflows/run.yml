@@ -1,0 +1,24 @@
+name: Run Video Maker
+on:
+  schedule:
+    - cron: '0 12 * * *' # سيعمل تلقائياً كل يوم الساعة 12
+  workflow_dispatch: # يسمح لك بتشغيله يدوياً للتجربة
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with: {python-version: '3.9'}
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Create Video
+        env:
+          PEXELS_API: ${{ secrets.PEXELS_API }}
+        run: python main.py
+      - name: Upload Video
+        uses: actions/upload-artifact@v3
+        with:
+          name: daily-video
+          path: final_daily_video.mp4
